@@ -4,7 +4,13 @@
 
 **一个人太慢了，公开拉人一起干。** 有同机型、搞过 XNU 早期启动 / EDK II / 高通 UEFI 的，欢迎来。
 
-## 当前进度（2026-12-26，真机）
+## 当前进度（2026-12-31）
+
+完整进度见 [docs/PROGRESS.md](docs/PROGRESS.md)（目标/设备/路线/v1–v22 逐版/协作者进展/卡点/下一步/红线全量，区分本机实测、协作者报告与未验证）。
+
+一句话状态：本机 12+256 已跑通 UEFI→菜单→DarwinBoot hand-off→内核入口/MMU，XNU 仍无文本、v22 本机未刷测；协作者 Joseph-qygo 同款 12+256 报告 v22–v24 通过、卡点在 `_fiq_context_init` 写 `CNTP_CTL_EL0` 被 Gunyah 拦、删写入进正常内核初始化（未在本机复现，未到桌面）；lukamorefree 16+512 只读取证完成、实机仍进 crashdump。
+
+以下为 2026-12-26 本机实测记录：
 
 已跑通：
 
@@ -16,7 +22,7 @@
 
 当前卡点：
 
-- ❌ XNU 无文本输出。探针二分已定位：过了 `_PE_create_console`，没过 `_PE_init_platform` 第二次调用到 `_scale_setup` 之间那一段（v22 探针待上机：打 `_PE_init_platform` occurrence=2 返回后）
+- ❌ XNU 无文本输出。本机探针二分：过了 `_PE_create_console`，没过 `_scale_setup`，hang 在两者之间整段（v22 探针打 `_PE_init_platform` occurrence=2，本机待上机）；Joseph 同款机报告已越过该段，新卡点见上
 - 嫌疑：ArmDTPlatform 二次初始化、`cpu_machine_idle_init`、`cpu_timebase_init`、`PE_init_cpu`、early_random 等
 
 还没开始：UFS 探针（slice 2）、切分区装 rootfs、GPU/触控/Wi-Fi/PMIC 按键、桌面。
