@@ -1,4 +1,4 @@
-# 社区复现记录（续）：v32 PAC failure 根因 → v34 修复实测 → v35 UFS 勘测构建（TB320FC 国行 12+256）
+﻿# 社区复现记录（续）：v32 PAC failure 根因 → v34 修复实测 → v35 UFS 勘测构建（TB320FC 国行 12+256）
 
 > 记录时间：2026-12-31 22:00 – 2027-01-01 01:36（HKT）
 > 社区复现者：Joseph-qygo
@@ -180,7 +180,7 @@ UNIXNU_UNIQUE_CHIP_ID=00000001 python3 ./unixnu payload -D ../UniXNU-asphalt
 
 - payload 内 `payload_kernel_sha256=dbc86416…`（167,772,160 B）；kernel 在 `payload.img` 里，所以 kernel 更新后必须重建 payload，否则 bootimg 的 sha 不会变。
 - `boot-slice0-v34.img`：42,831,872 B，SHA-256 `f757fceb764109491201d10b2e9c06da55d2884ecb8bad1ff8be893b25eb9176`（kernel_size=3,150,897，ramdisk_size=39,666,792，header v4）。
-- 刷机：`adb reboot bootloader`（HA22AVKP fastboot）→ `fastboot flash boot_a boot-slice0-v34.img` OKAY → `fastboot reboot`。
+- 刷机：`adb reboot bootloader`（<serial-redacted> fastboot）→ `fastboot flash boot_a boot-slice0-v34.img` OKAY → `fastboot reboot`。
 
 ## 3. v34 实机结果（照片 `IMG_20270101_005658 / 005727 / 005730 / 005734 / 005737.jpg`）
 
@@ -239,7 +239,7 @@ scripts/build-linux.sh kernel
 
 预期 v35 屏幕：到 `root-policy-begin` 之前多出 `ASPHALT SourceStorage: ufs-pre-policy-inspect`，随后 `NATIVE_UFS pre-policy inspect (SM8475, GCC page 87000)` + gdsc / memphygdsc / powered / busclocks / axi / ahb / unipro / txsym / rxsym / aux / aggre / hc_read / cap / ver / is / hcs / hce / utrlba / memcfg / rsr / ahit / root 等寄存器值（`NativeUfs.cpp` 的 `native_ufs_inspect_pre_policy` 只读 GCC/UFSHCI，不写硬件；panic 保持屏幕）。
 
-待办：截至 2027-01-01 01:36 Y700 不在 adb/fastboot（`adb devices` 里可见的 `JJN6R18305005337` 是华为 SHT-W09 平板，不是 Y700，不能刷）。设备进 fastboot 后执行 `fastboot flash boot_a boot-slice0-v35.img` + `fastboot reboot`，再采集寄存器 dump 照片。
+待办：截至 2027-01-01 01:36 Y700 不在 adb/fastboot（`adb devices` 里可见的 `<serial-redacted>` 是华为 SHT-W09 平板，不是 Y700，不能刷）。设备进 fastboot 后执行 `fastboot flash boot_a boot-slice0-v35.img` + `fastboot reboot`，再采集寄存器 dump 照片。
 
 ## 5. 本次附带的补丁、脚本与证据
 
